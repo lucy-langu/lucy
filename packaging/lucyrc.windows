@@ -1,9 +1,0 @@
-# Lucy user configuration. Paths are relative to the user profile directory.
-
-[paths]
-packages = ".lucy/packages"
-extensions = ".lucy/extensions"
-
-[repl]
-prompt = "lucy> "
-continuation_prompt = "... "
