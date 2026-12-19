@@ -1,0 +1,23 @@
+import test
+
+func two_plus_two() { test.equal(2 + 2, 4) }
+func shows_strings() { test.equal("a" + "b", "ab") }
+func close_numbers() { test.close(0.1 + 0.2, 0.3) }
+func raising() { test.raises(lambda() => 1 / 0, "ZeroDivisionError") }
+func not_raising() { test.raises(lambda() => 1, "ValueError") }
+func wrong_sum() { test.equal(1 + 1, 3) }
+func wrong_kind() { test.raises(lambda() => 1 / 0, "ValueError") }
+func listing() { test.includes([1, 2, 3], 2) }
+
+assert(test.run("two plus two", two_plus_two))
+assert(test.run("strings", shows_strings))
+assert(test.run("close", close_numbers))
+assert(test.run("raises", raising))
+assert(test.run("includes", listing))
+assert(test.run("no throw is a failure", not_raising) == false)
+assert(test.run("wrong sum is a failure", wrong_sum) == false)
+assert(test.run("wrong error kind is a failure", wrong_kind) == false)
+assert(test.passed() == 5)
+assert(test.failed() == 3)
+assert(test.summary() == false)
+println "test module passed"

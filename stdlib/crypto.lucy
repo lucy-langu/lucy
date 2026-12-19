@@ -1,0 +1,178 @@
+# Lucy cryptography library. Message digests and OpenSSL primitives are grouped by purpose.
+
+# Cryptographic digest helpers. The default algorithm is SHA-256.
+class Digest {
+    func digest(text) {
+        return __digest_digest(text)
+    }
+
+    func hexdigest(text) {
+        return __digest_hexdigest(text)
+    }
+
+    func base64digest(text) {
+        return __digest_base64digest(text)
+    }
+
+    func file(path) {
+        return __digest_file(path)
+    }
+}
+
+_digest = Digest.new()
+
+# OpenSSL-compatible high-level API. HMAC is available without an external OpenSSL build.
+class HMAC {
+    func digest(key, data) {
+        return __openssl_hmac(key, data)
+    }
+
+    func hexdigest(key, data) {
+        return __openssl_hmac(key, data)
+    }
+}
+
+class SSLContext {
+    func initialize(options = {}) {
+        throw "NotSupportedError: SSLContext is not implemented; Lucy has no TLS or public-key support yet"
+    }
+}
+
+class SSLSocket {
+    func initialize(socket = nil, context = nil) {
+        throw "NotSupportedError: SSLSocket is not implemented; Lucy has no TLS or public-key support yet"
+    }
+}
+
+class Certificate {
+    func initialize(data = "") {
+        throw "NotSupportedError: Certificate is not implemented; Lucy has no TLS or public-key support yet"
+    }
+}
+
+class RSA {
+    func initialize(pem = "") {
+        throw "NotSupportedError: RSA is not implemented; Lucy has no TLS or public-key support yet"
+    }
+}
+
+class Cipher {
+    func initialize(name = "") {
+        throw "NotSupportedError: Cipher is not implemented; Lucy has no TLS or public-key support yet"
+    }
+}
+
+class X509 {
+    func certificate(data = "") {
+        return Certificate.new(data)
+    }
+}
+
+class PKey {
+    func rsa(pem = "") {
+        return RSA.new(pem)
+    }
+}
+
+class OpenSSL {
+    func hmac() {
+        return HMAC.new()
+    }
+
+    func ssl_context(options = {}) {
+        return SSLContext.new(options)
+    }
+
+    func ssl_socket(socket = nil, context = nil) {
+        return SSLSocket.new(socket, context)
+    }
+
+    func certificate(data = "") {
+        return Certificate.new(data)
+    }
+
+    func rsa(pem = "") {
+        return RSA.new(pem)
+    }
+
+    func x509() {
+        return X509.new()
+    }
+
+    func pkey() {
+        return PKey.new()
+    }
+
+    func cipher(name = "") {
+        return Cipher.new(name)
+    }
+}
+
+openssl = OpenSSL.new()
+x509 = X509.new()
+pkey = PKey.new()
+
+# Flat public crypto API.
+# algorithm is "sha256" (default), "sha512", "sha1" or "md5". sha1 and md5 are broken
+# for security purposes; use them only for checksums and compatibility.
+func digest(text, algorithm = "sha256") {
+    return __crypto_hash(algorithm, text, "raw")
+}
+
+func hexdigest(text, algorithm = "sha256") {
+    return __crypto_hash(algorithm, text, "hex")
+}
+
+func hash(text, algorithm = "sha256") {
+    return __crypto_hash(algorithm, text, "hex")
+}
+
+func base64digest(text, algorithm = "sha256") {
+    return __crypto_hash(algorithm, text, "base64")
+}
+
+func file(path) {
+    return __digest_file(path)
+}
+
+# HMAC as a hex string.
+func hmac(key, data, algorithm = "sha256") {
+    return __crypto_hmac(algorithm, key, data, "hex")
+}
+
+func hmac_raw(key, data, algorithm = "sha256") {
+    return __crypto_hmac(algorithm, key, data, "raw")
+}
+
+# --- Secure randomness: from the operating system, safe for tokens and keys. ---
+# (The random module is NOT suitable for secrets.)
+# Raw bytes in a string; measure them with .byte_length(), not .length().
+func random_bytes(count) {
+    return __crypto_random_bytes(count)
+}
+
+func random_hex(count = 16) {
+    return __encoding_hex_encode(__crypto_random_bytes(count))
+}
+
+# URL-safe token of count random bytes.
+func token(count = 32) {
+    return __encoding_base64_encode(__crypto_random_bytes(count)).replace("+", "-").replace("/", "_").replace("=", "")
+}
+
+# Random (version 4) UUID such as "3f2b8c1e-5a47-4d0e-9b36-7c1a2e4f8d90".
+func uuid() {
+    let bytes = __encoding_hex_encode(__crypto_random_bytes(16))
+    let variant = "89ab"[int("0x" + bytes[16], 16) % 4]
+    return bytes[0..7] + "-" + bytes[8..11] + "-4" + bytes[13..15] + "-" + variant + bytes[17..19] + "-" + bytes[20..31]
+}
+
+# Compare two secrets (tokens, MACs) without leaking where they differ.
+func secure_compare(a, b) {
+    return __crypto_secure_compare(a, b)
+}
+
+# Derive a key from a password (PBKDF2-HMAC). Store salt and iterations with the result.
+func pbkdf2(password, salt, iterations = 600000, length = 32, algorithm = "sha256") {
+    return __crypto_pbkdf2(password, salt, iterations, length, algorithm)
+}

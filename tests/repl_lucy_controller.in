@@ -1,0 +1,7 @@
+func repl_multiline_smoke() {
+    println "REPL_LUCY_MULTILINE_OK"
+}
+repl_multiline_smoke()
+println "REPL_LUCY_CONTROLLER_OK"
+:version
+:quit

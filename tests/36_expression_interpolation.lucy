@@ -1,0 +1,26 @@
+let name = "Lucy"
+assert "hello $name" == "hello Lucy"
+assert "sum=${1 + 2}" == "sum=3"
+assert "upper=${name.upper()}" == "upper=LUCY"
+assert "platform=${system.platform()}" == "platform=" + system.platform()
+assert "map=${{answer: 42}[\"answer\"]}" == "map=42"
+println "expression interpolation tests passed"
+
+# Regression coverage for GitHub issue #3: trailing punctuation must not be
+# parsed as part of a bare interpolation identifier.
+let index = 7
+assert "$index." == "7."
+assert "$index. [OK] item" == "7. [OK] item"
+assert "($index.)" == "(7.)"
+let profile = {name: "Lucy"}
+assert "$profile.name." == "Lucy."
+assert "${index}." == "7."
+
+func formatReportLine(index: Int, item: String, role: String) -> String {
+    unless role == "" {
+        return "$index. [OK] $item -> $role"
+    }
+    return "$index. [  ] $item"
+}
+assert formatReportLine(1, ".gitignore", "Git ignore rules") == "1. [OK] .gitignore -> Git ignore rules"
+assert formatReportLine(4, "src", "") == "4. [  ] src"

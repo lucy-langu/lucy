@@ -1,0 +1,15 @@
+import fs
+if !fs.is_file("lucy.toml") { println "No lucy.toml found."; exit(2) }
+var build_dir = "build"
+var all = false
+var i = 0
+while i < ARGV.length() {
+    if ARGV[i] == "--build-dir" and i + 1 < ARGV.length() { i += 1; build_dir = ARGV[i] }
+    else if ARGV[i] == "--all" { all = true }
+    else if ARGV[i] == "--help" { println "Usage: paw clean [--build-dir DIR] [--all]"; exit(0) }
+    else { println "Unknown argument: " + ARGV[i]; exit(2) }
+    i += 1
+}
+if fs.is_dir(build_dir) { fs.rmdir(build_dir, true); println "Removed " + build_dir }
+if all and fs.is_dir("dist") { fs.rmdir("dist", true); println "Removed dist" }
+println "Paw clean completed."

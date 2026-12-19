@@ -1,0 +1,17 @@
+build/
+build-install/
+*.o
+*.a
+*.so
+*.exe
+.vscode/
+.idea/
+build-ecosystem/
+build-*/
+
+# Lucy user/project caches
+.lucy/cache/
+cache/
+
+# Personal Lucy configuration belongs in the user home directory.
+/.lucyrc

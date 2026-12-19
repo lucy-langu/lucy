@@ -1,0 +1,141 @@
+# Regressions for round 2: exceptions, arithmetic, syntax, iteration, library.
+import crypto
+import data
+import fs
+import system
+import text
+import time
+import set
+
+# Custom exceptions: catch by class, including subclasses; finally always runs.
+class AppError < Exception {}
+class NotFound < AppError {
+    func initialize(name) { super.initialize("missing " + name) }
+}
+var log = []
+func lookup() {
+    try {
+        throw NotFound.new("config")
+    } catch AppError as error {
+        log.push("caught " + error.message)
+        throw "ValueError: from catch"
+    } finally {
+        log.push("finally")
+    }
+}
+try { lookup() } catch ValueError as error { log.push("outer " + error) }
+assert(log == ["caught missing config", "finally", "outer ValueError: from catch"], str(log))
+
+func early_return() {
+    try { return "value" } finally { log.push("cleanup") }
+}
+assert(early_return() == "value" and log.last() == "cleanup")
+
+var unrelated = false
+try {
+    try { throw NotFound.new("x") } catch ValueError as error { unrelated = true }
+} catch NotFound as error { }
+assert(!unrelated, "a non-matching catch must not run")
+
+# Arithmetic
+assert(-7 % 3 == 2 and 7 % -3 == -2 and 7 % 3 == 1, "% takes the sign of the divisor")
+assert(2 ** 62 == 4611686018427387904)
+func overflows() { return 2 ** 64 }
+test_overflow = false
+try { overflows() } catch OverflowError as error { test_overflow = true }
+assert(test_overflow, "** must not silently turn into a float")
+
+# Syntax: trailing commas and chained calls on the next line
+let list = [
+    3,
+    1,
+    2,
+]
+let table = {
+    a: 1,
+    b: 2,
+}
+let doubled = list
+    .sort()
+    .map(lambda x => x * 2)
+assert(doubled == [2, 4, 6] and table.keys() == ["a", "b"])
+
+# Ranges are not built unless asked; huge ones are refused
+var steps = 0
+for i in 0..2000000000 {
+    steps += 1
+    if i == 9 { break }
+}
+assert(steps == 10)
+var range_refused = false
+try { range(0, 100000000000) } catch RangeError as error { range_refused = true }
+assert(range_refused)
+
+# for over a map
+var pairs = []
+for key, value in {x: 1, y: 2} { pairs.push(key + str(value)) }
+assert(pairs == ["x1", "y2"])
+
+# Unicode case
+assert("café".upper() == "CAFÉ" and "ÉTÉ".lower() == "été")
+
+# New methods
+assert([1, [2, [3]]].flatten() == [1, 2, 3])
+assert([1, 2, 3, 4, 5].chunk(2) == [[1, 2], [3, 4], [5]])
+assert(["a", "b", "a"].tally() == {a: 2, b: 1})
+assert([3, 1, 2].sort_by(lambda x => 0 - x) == [3, 2, 1])
+assert([1, 2, 3].zip(["a", "b"]) == [[1, "a"], [2, "b"]])
+assert([1, 2, 3, 4].partition(lambda x => x > 2) == [[3, 4], [1, 2]])
+assert([10, 20, 30].find_index(lambda x => x > 15) == 1)
+assert({a: 1, b: 2, c: 3}.pick("a", "c") == {a: 1, c: 3})
+assert({a: 1, b: 2}.transform_values(lambda v => v * 10) == {a: 10, b: 20})
+assert("a=b".partition("=") == ["a", "=", "b"])
+assert("  a  b ".split() == ["a", "b"])
+assert("ab" * 3 == "ababab" and [0] * 2 == [0, 0])
+assert(12.gcd(18) == 6 and 4.lcm(6) == 12 and 1203.digits() == [1, 2, 0, 3])
+assert((-7).divmod(2) == [-4, 1])
+
+# to_s and compare protocols
+class Point {
+    func initialize(x) { self.x = x }
+    func to_s() { return "P(" + str(self.x) + ")" }
+    func compare(other) { return self.x - other.x }
+}
+assert(str(Point.new(1)) == "P(1)" and "${Point.new(2)}" == "P(2)")
+assert(Point.new(1) < Point.new(2) and Point.new(3) >= Point.new(3))
+assert(time.Time.new(1000) < time.Time.new(5000))
+assert(str(time.Date.new(86400000)) == "1970-01-02")
+assert(str(set.Set.new([1, 1, 2])) == "Set[1, 2]")
+
+# Library
+assert(system.exec(["cat"], {stdin: "piped"}).stdout == "piped")
+println "round2 checkpoint: small stdin pipe"
+assert(system.exec(["wc", "-c"], {stdin: "x" * 200000}).stdout.trim() == "200000")
+println "round2 checkpoint: large stdin pipe"
+let attached = system.exec(["sh", "-c", "exit 3"], {inherit: true})
+assert(attached.status == 3 and attached.stdout == "", "inherit mode returns only the status")
+println "round2 checkpoint: inherited terminal process"
+assert(fs.glob("tests/0[12]*.lucy").length() == 2)
+assert(fs.glob("**/*.lucy").length() > 50)
+println "round2 checkpoint: recursive glob"
+# fs.join emits native separators (backslashes on Windows); recursive globbing
+# must still discover the same files when Paw builds its test pattern this way.
+let native_glob = fs.join(["tests", "**", "*.lucy"])
+assert(fs.glob(native_glob).length() > 50, "recursive glob must accept fs.join native separators")
+assert(fs.stat("stdlib/math.lucy")["is_file"] and fs.mtime("stdlib") > 0)
+assert(data.parse("12345678901234567890") > 1.2e19)
+assert(crypto.hexdigest("abc") == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+assert(crypto.hexdigest("abc", "md5") == "900150983cd24fb0d6963f7d28e17f72")
+assert(crypto.hexdigest("abc", "sha1") == "a9993e364706816aba3e25717850c26c9cd0d89d")
+assert(crypto.hmac("key", "data") == "5031fe3d989c6d1537a013fa6e739da23463fdaec3b70137d828e36ace221bd0")
+assert(crypto.pbkdf2("password", "salt", 1000, 32) == "632c2812e46d4604102ba7618e9d6d7d2f8128f6266b4a03264d2a0460b7dcb3")
+assert(crypto.uuid().length() == 36 and crypto.uuid() != crypto.uuid())
+assert(crypto.random_bytes(8).byte_length() == 8 and crypto.token(16).length() == 22)
+assert(crypto.secure_compare("abc", "abc") and !crypto.secure_compare("abc", "abd"))
+
+# A regex that can take exponential time is refused instead of hanging.
+var refused = false
+try { text.match("(a+)+b", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaac") } catch RegexError as error { refused = true }
+assert(refused)
+println "round2 checkpoint: regex safety"
+println "round 2 regressions passed"

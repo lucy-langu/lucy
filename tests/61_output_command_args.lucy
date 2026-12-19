@@ -1,0 +1,6 @@
+println -5
+println [1, 2]
+let x = 3
+println -x
+let y = x -1
+println y

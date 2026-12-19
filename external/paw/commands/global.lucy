@@ -1,0 +1,119 @@
+import fs
+import data
+import system
+
+func fail(message, code = 2) { println "paw: " + message; exit(code) }
+func global_root() {
+    var base = system.home()
+    if system.platform().lower().contains("windows") {
+        let profile = system.env("USERPROFILE")
+        if profile != nil and profile != "" { base = profile }
+    }
+    return fs.join([base, ".lucy", "packages"])
+}
+func read_project_value(key, fallback) {
+    if !fs.is_file("lucy.toml") { return fallback }
+    var section = ""
+    for raw in fs.read_lines("lucy.toml") {
+        let line = raw.trim()
+        if line.starts_with("[") and line.ends_with("]") { section = line.slice(1, line.length() - 1); continue }
+        if section == "project" and line.starts_with(key + " =") {
+            return line.slice(line.index_of("=") + 1, line.length()).trim().replace("\"", "")
+        }
+    }
+    return fallback
+}
+if ARGV.length() < 1 { fail("expected package, install, uninstall, or list") }
+let command = ARGV[0]
+let root = global_root()
+if command == "info" {
+    if ARGV.length() < 2 { fail("usage: paw info <package-name>") }
+    let name = ARGV[1]
+    let manifest = fs.join([root, name, ".paw-manifest.json"])
+    if !fs.is_file(manifest) { fail("package is not installed globally: " + name, 1) }
+    let item = data.parse(fs.read(manifest))
+    println item.get("name") + " " + item.get("version")
+    println "Entry: " + item.get("entry")
+    println "Location: " + fs.join([root, name])
+    exit(0)
+}
+if command == "list" {
+    if !fs.is_dir(root) { println "No global Paw packages installed."; exit(0) }
+    let names = fs.dirs(root).sort()
+    if names.length() == 0 { println "No global Paw packages installed."; exit(0) }
+    for name in names {
+        let manifest = fs.join([root, name, ".paw-manifest.json"])
+        if fs.is_file(manifest) {
+            let item = data.parse(fs.read(manifest))
+            println item.get("name") + " " + item.get("version")
+        } else { println name + " (manifest missing)" }
+    }
+    exit(0)
+}
+if command == "package" {
+    if !fs.is_file("lucy.toml") { fail("run paw package inside a Lucy project/library (lucy.toml missing)") }
+    let name = read_project_value("name", "")
+    let version = read_project_value("version", "0.1.0")
+    if name == "" { fail("lucy.toml is missing [project].name") }
+    if !system.command_exists("tar") { fail("tar is required to create portable .paw archives", 69) }
+    if fs.exists(".paw-manifest.json") { fail("refusing to overwrite an existing .paw-manifest.json") }
+    let manifest = {"format": "paw", "format_version": 1, "name": name, "version": version, "entry": read_project_value("entry", "src/init.lucy")}
+    fs.write(".paw-manifest.json", data.pretty(manifest) + "\n")
+    let output = ARGV.length() > 1 ? ARGV[1] : fs.join(["dist", name + "-" + version + ".paw"])
+    fs.ensure_parent(output)
+    let result = system.exec(["tar", "-czf", fs.absolute(output), "--exclude=.git", "--exclude=build", "--exclude=dist", "-C", fs.absolute("."), "."], {"timeout_ms": 600000})
+    if !result.get("success") {
+        fs.remove(".paw-manifest.json")
+        println result.get("stderr")
+        exit(1)
+    }
+    fs.remove(".paw-manifest.json")
+    println "Created " + fs.absolute(output)
+    println "Paw archive format: gzip-compressed tar with .paw manifest."
+    exit(0)
+}
+if command == "install" {
+    if ARGV.length() < 2 { fail("usage: paw install <package.paw>") }
+    let archive = fs.absolute(ARGV[1])
+    if !fs.is_file(archive) or !archive.ends_with(".paw") { fail("expected an existing .paw archive") }
+    if !system.command_exists("tar") { fail("tar is required to install .paw archives", 69) }
+    let listing = system.exec(["tar", "-tzf", archive], {"timeout_ms": 60000})
+    if !listing.get("success") { fail("invalid .paw archive") }
+    for item in listing.get("stdout").split("\n") {
+        let path = item.trim()
+        if path.starts_with("/") or path.contains("../") or path == ".." or path.starts_with("..\\") {
+            fail("archive contains an unsafe path: " + path)
+        }
+    }
+    fs.mkdir(root, true)
+    let stage = fs.join([root, ".stage-" + str(system.pid())])
+    fs.mkdir(stage, true)
+    let extracted = system.exec(["tar", "-xzf", archive, "-C", stage], {"timeout_ms": 600000})
+    if !extracted.get("success") { fs.rmdir(stage, true); fail("could not extract archive") }
+    let manifest_path = fs.join([stage, ".paw-manifest.json"])
+    if !fs.is_file(manifest_path) { fs.rmdir(stage, true); fail("archive has no .paw-manifest.json") }
+    let manifest = data.parse(fs.read(manifest_path))
+    let name = manifest.get("name")
+    let version = manifest.get("version")
+    if !text.match("^[A-Za-z][A-Za-z0-9_-]*$", name) or !text.match("^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$", version) {
+        fs.rmdir(stage, true); fail("invalid package identity or semantic version")
+    }
+    fs.mkdir(root, true)
+    let destination = fs.join([root, name])
+    if fs.exists(destination) { fs.rmdir(stage, true); fail("package already installed: " + name) }
+    fs.move(stage, destination)
+    println "Installed globally: " + name + " " + version
+    println "Location: " + destination
+    exit(0)
+}
+if command == "uninstall" {
+    if ARGV.length() < 2 { fail("usage: paw uninstall <package-name>") }
+    let name = ARGV[1]
+    if !text.match("^[A-Za-z][A-Za-z0-9_-]*$", name) { fail("invalid package name") }
+    let destination = fs.join([root, name])
+    if !fs.is_dir(destination) { fail("package is not installed: " + name, 1) }
+    fs.rmdir(destination, true)
+    println "Uninstalled globally: " + name
+    exit(0)
+}
+fail("unknown global package command: " + command)

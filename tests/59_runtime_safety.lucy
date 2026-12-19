@@ -1,0 +1,38 @@
+# Regressions: recursion depth, INT64_MIN % -1, scope cleanup.
+func depth(n) {
+    if n == 0 { return 0 }
+    return 1 + depth(n - 1)
+}
+assert(depth(900) == 900, "recursion far past 16 frames")
+
+import math
+assert(math.factorial(20) == 2432902008176640000)
+
+let smallest = -9223372036854775807 - 1
+assert((smallest % -1) == 0, "INT64_MIN % -1 must not trap")
+
+func outer(n) {
+    func helper(k) {
+        if k == 0 { return n }
+        return helper(k - 1)
+    }
+    return helper(3)
+}
+for i in 0..2000 { assert(outer(i) == i) }
+
+func make_adder(a) {
+    func add(b) { return a + b }
+    return add
+}
+let add2 = make_adder(2)
+assert(add2(3) == 5, "escaping closures must keep their scope")
+let held = [make_adder(10)]
+assert(held[0](1) == 11)
+
+var caught = false
+func forever(n) { return forever(n + 1) }
+try { forever(0) } catch RecursionError as error { caught = true }
+assert(caught, "runaway recursion must raise RecursionError")
+assert(math.square(3) == 9)
+assert(math.gcd(4, 6) == 2)
+println("runtime safety passed")

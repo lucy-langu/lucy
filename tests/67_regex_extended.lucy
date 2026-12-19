@@ -1,0 +1,7 @@
+import text
+assert(text.captures("(\\w+)-(\\d+)", "build-42") == ["build", "42"])
+assert(text.split_regex("[,;]\\s*", "red, green;blue") == ["red", "green", "blue"])
+assert(text.escape_regex("a+b") == "a\\+b")
+assert(text.match(text.escape_regex("a+b"), "a+b"))
+assert(text.captures("(\\d+)(?:x)?", "42x") == ["42"])
+println "extended regex passed"

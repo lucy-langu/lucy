@@ -1,0 +1,64 @@
+# Interactive REPL controller. Terminal input is provided by a tiny native adapter;
+# command policy, multiline handling, help and evaluation are Lucy code.
+import repl
+import runtime
+
+func block_delta(line) {
+    var delta = 0
+    var quoted = false
+    var escaped = false
+    var quote = ""
+    for ch in line.chars() {
+        if quoted {
+            if escaped { escaped = false }
+            else if ch == "\\" { escaped = true }
+            else if ch == quote { quoted = false }
+        } else if ch == "\"" or ch == "'" {
+            quoted = true
+            quote = ch
+        } else if ch == "{" { delta += 1 }
+        else if ch == "}" { delta -= 1 }
+    }
+    return delta
+}
+
+func start() {
+    println repl.banner()
+    var buffer = ""
+    var depth = 0
+    while true {
+        let prompt = repl.prompt(depth)
+        let line = __repl_read_line(prompt)
+        if line == nil { break }
+        if line == "\u0003" { buffer = ""; depth = 0; continue }
+        if depth == 0 and (line == ":quit" or line == ":exit") { break }
+        if depth == 0 and line == ":reset" { buffer = ""; depth = 0; println "Input buffer reset."; continue }
+        if depth == 0 and line == ":clear" { buffer = ""; depth = 0; print "\u001b[2J\u001b[H"; continue }
+        if depth == 0 and line == ":history" { __repl_history(); continue }
+        if depth == 0 and (line == ":vars" or line == ":vars --all" or line == ":functions") {
+            println "Runtime bindings:"
+            for name in runtime.globals().sort() { println "  " + name }
+            continue
+        }
+        if depth == 0 and line == ":modules" {
+            println "Discovered Lucy modules:"
+            let modules = modules_info()
+            for name in modules.keys().sort() { println "  " + name + " -> " + modules.get(name) }
+            continue
+        }
+        if depth == 0 and line == ":help" { repl.help(); continue }
+        if depth == 0 and line.starts_with(":help ") { repl.help(line.slice(6, line.length())); continue }
+        if depth == 0 and line == ":about" { println repl.banner(); continue }
+        if depth == 0 and line == ":version" { println repl.version(); continue }
+        buffer += line + "\n"
+        depth += block_delta(line)
+        if depth < 0 { depth = 0 }
+        if depth > 0 { continue }
+        try {
+            __repl_eval(buffer)
+        } catch Exception as error {
+            println error
+        }
+        buffer = ""
+    }
+}

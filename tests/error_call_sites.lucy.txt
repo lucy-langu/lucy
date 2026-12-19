@@ -1,0 +1,7 @@
+func inner_failure() {
+    return 10 / 0
+}
+func outer_failure() {
+    inner_failure()
+}
+outer_failure()

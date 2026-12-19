@@ -1,0 +1,120 @@
+# Lucy test helpers.
+#
+#   import test
+#
+#   func adds_numbers() {
+#       test.equal(1 + 1, 2)
+#   }
+#   func rejects_bad_input() {
+#       test.raises(lambda() => int("x"), "ValueError")
+#   }
+#
+#   test.run("adds numbers", adds_numbers)
+#   test.run("rejects bad input", rejects_bad_input)
+#   test.finish()          # prints the summary and exits with status 1 if anything failed
+#
+# Assertions throw an AssertionError; test.run catches it, records the failure and
+# carries on with the next test.
+
+var passed_count = 0
+var failed_count = 0
+
+# A readable form of a value: strings are quoted, everything else prints as usual.
+func show(value) {
+    if value == str(value) {
+        return "\"" + value + "\""
+    }
+    return str(value)
+}
+
+func fail(message) {
+    throw "AssertionError: " + message
+}
+
+func equal(actual, expected, message = "") {
+    if actual != expected {
+        let detail = "expected " + show(expected) + " but got " + show(actual)
+        fail(message == "" ? detail : message + " (" + detail + ")")
+    }
+}
+
+func not_equal(actual, unexpected, message = "") {
+    if actual == unexpected {
+        let detail = "did not expect " + show(unexpected)
+        fail(message == "" ? detail : message + " (" + detail + ")")
+    }
+}
+
+func truthy(value, message = "") {
+    if !value {
+        fail(message == "" ? "expected a true value but got " + show(value) : message)
+    }
+}
+
+func falsy(value, message = "") {
+    if value {
+        fail(message == "" ? "expected a false value but got " + show(value) : message)
+    }
+}
+
+# Numbers that are equal within a tolerance (for floating point results).
+func close(actual, expected, tolerance = 0.000001, message = "") {
+    let difference = actual - expected
+    if difference < 0 { difference = 0 - difference }
+    if difference > tolerance {
+        let detail = "expected " + show(expected) + " (within " + str(tolerance) + ") but got " + show(actual)
+        fail(message == "" ? detail : message + " (" + detail + ")")
+    }
+}
+
+func includes(collection, item, message = "") {
+    if !collection.include?(item) {
+        let detail = show(collection) + " does not contain " + show(item)
+        fail(message == "" ? detail : message + " (" + detail + ")")
+    }
+}
+
+# The callback must throw. With an error name, it must be that kind of error.
+func raises(callback, error_name = "Exception") {
+    var threw = false
+    try {
+        callback()
+    } catch Exception as error {
+        threw = true
+        if error_name != "Exception" and !str(error).starts_with(error_name) and !str(error).contains(error_name + ":") {
+            fail("expected " + error_name + " but got: " + str(error))
+        }
+    }
+    if !threw {
+        fail("expected " + error_name + " but nothing was thrown")
+    }
+}
+
+# Run one test. Returns true when it passed.
+func run(name, callback) {
+    try {
+        callback()
+        passed_count += 1
+        println "  ok    " + name
+        return true
+    } catch Exception as error {
+        failed_count += 1
+        println "  FAIL  " + name + ": " + str(error)
+        return false
+    }
+}
+
+func passed() { return passed_count }
+func failed() { return failed_count }
+
+# Print "N passed, M failed". Returns true when nothing failed.
+func summary() {
+    println str(passed_count) + " passed, " + str(failed_count) + " failed"
+    return failed_count == 0
+}
+
+func finish() {
+    if !summary() {
+        exit(1)
+    }
+}

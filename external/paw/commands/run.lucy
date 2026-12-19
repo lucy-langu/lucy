@@ -1,0 +1,18 @@
+import fs
+import system
+if ARGV.length() < 1 { println "Paw run bootstrap error."; exit(70) }
+let runtime = ARGV[0]
+let args = ARGV.slice(1)
+if !fs.is_file("lucy.toml") { println "No lucy.toml found."; exit(2) }
+var section = ""
+var entry = ""
+for raw in fs.read_lines("lucy.toml") {
+    let line = raw.trim()
+    if line.starts_with("[") and line.ends_with("]") { section = line.slice(1, line.length() - 1); continue }
+    if section == "project" and line.starts_with("entry") {
+        entry = line.slice(line.index_of("=") + 1, line.length()).trim().replace("\"", "")
+    }
+}
+if entry == "" or !fs.is_file(entry) { println "Project entry is missing or invalid: " + entry; exit(2) }
+let result = system.exec([runtime, entry] + args, {"inherit": true, "timeout_ms": 3600000})
+exit(result.get("status"))
