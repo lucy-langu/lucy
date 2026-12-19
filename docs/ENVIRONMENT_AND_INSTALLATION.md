@@ -37,7 +37,7 @@ No project `.lucyrc` is generated. Project metadata and dependencies belong in
 ## Installation layout
 
 The Lucy Core build installs the Lucy runtime, standard library, headers,
-documentation, and editor support. `.lucyrc` does not configure or depend on Paw.
+documentation, and editor support. `.lucyrc` configures Lucy resource paths and REPL defaults only.
 
 On Windows, the Lucy installer installs Lucy, the standard library, headers,
 documentation, and editor support. On Unix, executables are under `bin`, the
@@ -80,4 +80,4 @@ export PATH="$HOME/.local/bin:$PATH"
 ```
 
 Use `lucy uninstall-tool <package-or-command>` to remove a user tool package
-and its shim. This tool lifecycle is part of Lucy Core and does not require Paw.
+and its shim. This tool lifecycle is provided by Lucy Core.

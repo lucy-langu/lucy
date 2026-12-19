@@ -1,38 +1,24 @@
 # Lucy Tooling and Automation
 
-## Lucy Core and external tools
+Lucy Core provides script execution, project commands, standalone tool packages, and process APIs for automation.
 
-Lucy Core contains no Paw executable or Paw CTest cases. Its top-level CMake
-project builds and installs the interpreter and runtime library only. Generic
-Lucy tool discovery remains available for tools deliberately installed under a
-`tools/<name>/main.lucy` directory, but Paw is not stored there and is not
-discovered by `lucy <tool>`.
+## Command systems
 
-Paw is maintained separately under `external/paw/` and has its own build entry.
-See [`external/paw/README.md`](../external/paw/README.md) for standalone build
-instructions.
+- **Scripts:** run a source file with `lucy path/to/script.lucy [arguments...]`.
+- **Project commands:** declare commands in `lucy.toml` under `[commands]`, then use `lucy commands` or `lucy run <name>`.
+- **Standalone tools:** package a command with `lucy.package`, install it using `lucy install-tool`, and invoke its command name after shim setup.
 
-## Package locations
+See [REPL and Tooling](REPL_AND_TOOLING.md), [Project Commands](COMMAND_METADATA_AND_BINSTUBS.md), and [Writing Lucy Tools](WRITING_LUCY_TOOLS.md) for details.
 
-- Project-local package source: `.lucy/packages/<name>/src/init.lucy`
-- User-global package source: `~/.lucy/packages/<name>/src/init.lucy`
-- Project dependency metadata: `lucy.toml` and `lucy.lock`
+## Safe process execution
 
-Project-local packages take precedence over global packages. New installs should
-use these `.lucy` locations.
-
-## Safety rules for tools
-
-- Execute external programs with `system.exec(argv, options)`, not interpolated shell command strings.
-- Validate project/package names before filesystem mutation.
-- Keep package entry paths within the package directory.
-- Use temporary files and replacement for lock/manifest updates.
+- Prefer `system.exec(argv, options)` when launching a program with explicit arguments.
+- Avoid interpolating untrusted values into shell command strings.
+- Validate package names and paths before filesystem mutation.
+- Keep package entry paths within their package directory.
 - Treat non-zero process status and timeouts as failures.
-- Keep Paw's command implementation in its own project; do not make Lucy Core
-  responsible for Paw's lifecycle.
+- Preserve stdout and stderr as separate streams when the API exposes both.
 
-## Performance notes
+## Performance and testing
 
-For a configured Lucy checkout, `paw test` delegates to CTest with parallel
-scheduling. For projects without a CTest build tree or when explicit test paths
-are supplied, Paw uses its portable per-script runner.
+Use CTest for the repository regression suite. A focused test is useful during development, but run the complete suite before release. See [Developing Lucy](DEVELOPING_LUCY.md) and [Regression and Release Process](REGRESSION_AND_RELEASE_PROCESS.md).

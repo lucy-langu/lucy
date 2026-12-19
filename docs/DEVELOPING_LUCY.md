@@ -340,22 +340,3 @@ When adding functionality, choose the smallest correct layer:
 Avoid native wrappers for behavior that can be implemented cleanly in Lucy. Avoid hidden runtime APIs when a public Lucy feature can express the same operation.
 
 
-## Release verification for 2.0.2
-
-Use the reproducible verification script from a clean checkout:
-
-```sh
-./scripts/verify_release.sh
-```
-
-The script configures a Release build with SQLite enabled, compiles the runtime and CLI, runs CTest, and executes the JSON configuration, CSV report, and SQLite task-store projects. It removes generated fixture outputs after success. Set `BUILD_DIR` to choose a build directory. The script currently targets a POSIX shell; Windows validation requires a separate native Windows build/test job.
-
-## 2.0.7 ecosystem specifications\n\nThe remote registry, transitive resolver, and LSP contracts are documented in `docs/PACKAGE_REGISTRY_SPEC.md`, `docs/DEPENDENCY_RESOLVER_SPEC.md`, and `docs/LSP_SPEC.md`. Their status is specification-only in this archive. Follow `docs/DEBUGGING_AND_DIAGNOSTICS.md` and `docs/REGRESSION_AND_RELEASE_PROCESS.md` for the stabilization workflow.\n
-
-## Adding a tool without a dedicated launcher
-
-Create `tools/<tool-name>/main.lucy`. Lucy discovers this entry point automatically and runs it with `lucy <tool-name> [arguments...]`; use `lucy tools` to list discovered tools. No dedicated C++ executable or per-tool launcher is required. The native host only locates the entry script and starts the Lucy runtime.
-
-The tool entry receives a stable bootstrap prefix in `ARGV`: `ARGV[0]` is the Lucy executable path and `ARGV[1]` is the tool package directory. User-supplied arguments begin at `ARGV[2]`. Lucy and package versions are not injected into `ARGV`. Follow this entry-point convention when implementing another built-in tool. A dedicated executable may be kept as a compatibility alias, but it is not part of the tool implementation.
-
-For example, `lucy irb` starts the interactive console, while `lucy paw new app` runs Paw directly through the generic tool dispatcher. `paw new app` remains available when the optional Paw compatibility executable is installed.

@@ -1,91 +1,63 @@
 # Lucy 2.1.0 Documentation
-- [Lucy 2.0.7 historical release scope](RELEASE_2_0_7.md)
-- [Lucy 2.1.0 verification record](VERIFICATION_2_1_0.md)
 
-This directory documents the language, runtime, standard library, tools, extensions, build process, and known implementation limits. Treat the shipped source and regression tests as the executable contract; when prose disagrees with behavior, record the mismatch and correct the prose or implementation.
+This directory is the user and developer documentation for Lucy 2.1.0. It is organized by task and subject so each topic has one clear home.
 
-## Start here
+> **Source of truth:** the source code and regression tests shipped with the same revision define implemented behavior. A proposal, historical report, or roadmap item is not a supported feature unless it is implemented and tested.
 
-1. [Getting Started](GETTING_STARTED.md) — installation, first programs, and initial workflow.
-2. [Language Specification](LANGUAGE_SPECIFICATION.md) — normative 2.1.0 language contract.
-3. [Language Reference](LANGUAGE_REFERENCE.md) — syntax, lexical rules, types, expressions, control flow, functions, OOP, imports, and known language limitations.
-4. [Programming Guide](PROGRAMMING_GUIDE.md) — idioms, common tasks, error handling, data, networking, reflection, and process control.
-5. [Standard Library](STANDARD_LIBRARY.md) — public module APIs, examples, caveats, and known defects.
-6. [Built-in Reference](BUILTIN_REFERENCE.md) — global runtime functions and native string/array/map/number methods. The expanded String contract is also documented in [String API details](stdlib/string.md).
-7. [REPL and Tooling](REPL_AND_TOOLING.md) — interactive use, completion, CLI, editor integration, and troubleshooting.
-8. [Real-world Workflows](REAL_WORLD_WORKFLOWS.md) — end-to-end CSV, JSON, SQLite, CLI, performance and security patterns.
-9. [Runnable Projects](../projects/README.md) — three integration examples with fixtures.
-10. [Command Metadata and Binstubs](COMMAND_METADATA_AND_BINSTUBS.md) — declarative CLI commands and global binstub generation.
-11. [Ecosystem Tooling](ECOSYSTEM_TOOLING.md) — project scaffolding, local packages, native extensions, build and test workflows.
-12. [Ecosystem Verification](ECOSYSTEM_VERIFICATION.md) — latest integration test results and remaining scope.
-13. [Writing and Installing Lucy Tools](WRITING_LUCY_TOOLS.md) — package manifests, global installation layout, direct command execution, shims, and troubleshooting.
-14. [Tool Execution Architecture](TOOL_EXECUTION_ARCHITECTURE.md) — resolver precedence, metadata parsing, runtime dispatch, platform wrappers, and Paw separation.
+## Learning Lucy
 
-## Reference and maintenance
+1. [Getting Started](GETTING_STARTED.md) — build Lucy, run a first program, and learn the core constructs.
+2. [Language Reference](LANGUAGE_REFERENCE.md) — syntax, lexical rules, values, expressions, control flow, functions, classes, and modules.
+3. [Language Specification](LANGUAGE_SPECIFICATION.md) — concise language contract and semantic rules.
+4. [Programming Guide](PROGRAMMING_GUIDE.md) — practical idioms, collections, text, files, processes, and application patterns.
+5. [Real-world Workflows](REAL_WORLD_WORKFLOWS.md) — complete examples for common engineering tasks.
 
-| Document | Coverage |
+## Using Lucy
+
+| Guide | Scope |
 |---|---|
-| [Environment and Installation](ENVIRONMENT_AND_INSTALLATION.md) | Build prerequisites, installation paths, environment variables, and platform notes. |
-| [Standard Library API Inventory](STANDARD_LIBRARY_API_INVENTORY.md) | Source-oriented listing of shipped library classes and methods; verify it against the source before release. |
-| [Core API Contract](contracts/core_api.json) | Machine-readable signatures, input descriptions, return contracts, errors, platform targets, and examples for the core filesystem facade. |
-| [Packages and Extensions](PACKAGES_AND_EXTENSIONS.md) | Import resolution, local packages, native extension boundary, and extension examples. |
-| [Ecosystem Tooling](ECOSYSTEM_TOOLING.md) | External Paw, local/global packages, and tool discovery. |
-| [Writing and Installing Lucy Tools](WRITING_LUCY_TOOLS.md) | Package manifests, direct execution, command shims, and troubleshooting. |
-| [Tool Execution Architecture](TOOL_EXECUTION_ARCHITECTURE.md) | Core discovery, resolution precedence, dispatch ABI, and platform-specific shims. |
-| [Ecosystem Verification](ECOSYSTEM_VERIFICATION.md) | Integration results and explicitly unimplemented roadmap items. |
-| [Package Registry Specification](PACKAGE_REGISTRY_SPEC.md) | Remote registry API and publishing contract (specification). |
-| [Dependency Resolver Specification](DEPENDENCY_RESOLVER_SPEC.md) | Deterministic dependency resolution and lockfile design (specification). |
-| [LSP Specification](LSP_SPEC.md) | Language Server Protocol design and editor capability tiers (specification). |
-| [Debugging and Diagnostics](DEBUGGING_AND_DIAGNOSTICS.md) | Bug triage, diagnostic quality, and debugging workflow. |
-| [Regression and Release Process](REGRESSION_AND_RELEASE_PROCESS.md) | Regression discipline and release verification gates. |
-| [Ecosystem 2.0.7 Status](ECOSYSTEM_2_0_7_STATUS.md) | Shipped tooling versus future ecosystem components. |
-| [Runtime and Errors](RUNTIME_AND_ERRORS.md) | Runtime behavior, exception handling, and error categories. |
-| [Implementation Architecture](IMPLEMENTATION_ARCHITECTURE.md) | Lexer/parser/runtime architecture and value execution model. |
-| [Phase 1 and Phase 2 implementation report](PHASE_1_2_IMPLEMENTATION.md) | Delivered changes, Linux test evidence, and remaining verification gates. |
-| [Architecture Decision Records](adr/README.md) | Accepted decisions on subsystem boundaries, memory ownership, and compatibility. |
-| [Developing Lucy](DEVELOPING_LUCY.md) | Source layout, build, tests, native extension work, and release workflow. |
-| [History and Migration](HISTORY_AND_MIGRATION.md) | Compatibility changes and migration notes. |
-| [Changelog](CHANGELOG.md) | User-visible version history. |
-| [Real-world Workflows](REAL_WORLD_WORKFLOWS.md) | Complete application workflows and operational cautions. |
-| [Red-team Audit](RED_TEAM_AUDIT.md) | Historical 2.0.1 findings, dispositions, and remaining boundaries. |
-| [2.0.2 Verification Record](VERIFICATION_2_0_2.md) | Historical build/test environment and verification status. |
-| [2.0.6 Verification Record](VERIFICATION_2_0_6.md) | Release scope, regression coverage, and verified/unverified platforms. |
-| [Lucy-native Tooling](TOOLS_AND_AUTOMATION.md) | Repository tools, commands, and process API contracts. |
+| [REPL and Tooling](REPL_AND_TOOLING.md) | CLI commands, interactive REPL, completion, history, and project commands |
+| [Writing and Installing Lucy Tools](WRITING_LUCY_TOOLS.md) | Standalone tool packages, manifests, installation, shims, and `ARGV` |
+| [Tool Execution Architecture](TOOL_EXECUTION_ARCHITECTURE.md) | Tool discovery, resolution order, dispatch, and platform launchers |
+| [Environment and Installation](ENVIRONMENT_AND_INSTALLATION.md) | Build prerequisites, installation layout, `.lucyrc`, and resource paths |
+| [Packages and Extensions](PACKAGES_AND_EXTENSIONS.md) | Module imports, package lookup, and native extensions |
+| [Debugging and Diagnostics](DEBUGGING_AND_DIAGNOSTICS.md) | Errors, exceptions, source locations, runtime frames, and debugging workflow |
 
-## Per-module API pages
+## API reference
 
-These pages are source-indexed and list module-level functions, exported objects, classes, and methods. The consolidated [Standard Library](STANDARD_LIBRARY.md) remains the narrative reference; the [API Inventory](STANDARD_LIBRARY_API_INVENTORY.md) is the cross-module index.
+| Reference | Scope |
+|---|---|
+| [Standard Library](STANDARD_LIBRARY.md) | Narrative guide to shipped standard modules |
+| [Built-in Reference](BUILTIN_REFERENCE.md) | Global functions and native methods on built-in values |
+| [Standard Library API Inventory](STANDARD_LIBRARY_API_INVENTORY.md) | Cross-module API index |
+| [Per-module API pages](stdlib/) | Functions, classes, and methods grouped by module |
+| [Core API contract](contracts/core_api.json) | Machine-readable contract for the documented core filesystem facade |
 
-- [`app`](stdlib/app.md) · [`crypto`](stdlib/crypto.md) · [`data`](stdlib/data.md) · [`flow`](stdlib/flow.md)
-- [`fs`](stdlib/fs.md) · [`http`](stdlib/http.md) · [`math`](stdlib/math.md) · [`random`](stdlib/random.md)
-- [`repl`](stdlib/repl.md) · [`result`](stdlib/result.md) · [`runtime`](stdlib/runtime.md) · [`set`](stdlib/set.md)
-- [`sqlite`](stdlib/sqlite.md) · [`system`](stdlib/system.md) · [`text`](stdlib/text.md) · [`time`](stdlib/time.md)
-- [`test`](stdlib/test.md) · [`repl_cli`](stdlib/repl_cli.md) (preview)
+## Contributing and maintenance
 
-Update the corresponding per-module page and the consolidated API inventory whenever a shipped `stdlib/*.lucy` file changes. These references are checked into the repository; they are not generated automatically during a normal build.
+- [Developing Lucy](DEVELOPING_LUCY.md) — repository structure, build, tests, native extensions, and contributions.
+- [Implementation Architecture](IMPLEMENTATION_ARCHITECTURE.md) — lexer, parser, runtime, values, and execution boundaries.
+- [Regression and Release Process](REGRESSION_AND_RELEASE_PROCESS.md) — how to reproduce, test, and verify changes.
+- [History and Migration](HISTORY_AND_MIGRATION.md) — compatibility notes for existing code.
+- [Changelog](../CHANGELOG.md) — user-visible release history.
+- [2.1.0 Verification](VERIFICATION_2_1_0.md) — recorded checks and platform limitations.
+- [Architecture Decision Records](adr/README.md) — accepted implementation decisions.
 
-## Canonicality and snippet policy
+## Runnable material
 
-The implementation and regression suite are the final authority for behavior in the corresponding release. A documented example should be one of: (1) a standalone executable example, (2) a fragment with its required context clearly identified, (3) an expected-error example, or (4) an environment-dependent example (network, filesystem permissions, external executable). The 2.x line adds dedicated integration examples and regression tests for previously observed edge cases; continue to label network- and platform-dependent examples explicitly.
+- [`../examples/`](../examples/) — small executable examples, numbered by topic.
+- [`../projects/`](../projects/) — larger integration examples.
 
-## Design principles stated by the project
+## Per-module references
 
-- Braces delimit blocks; normal 2.0 syntax does not use `end`.
-- Standard-library APIs favor shallow calls such as `fs.read(...)`.
-- String indexing and slicing operate on UTF-8 code points in 2.1.0, but grapheme-cluster segmentation and full Unicode case mapping are not implemented.
-- Type annotations are runtime contracts, not static compile-time type checking.
-- Pure Lucy libraries are preferred where possible; C++ extensions are available for native functionality.
-- Cross-platform support must be verified with clean platform-specific builds; a Linux result alone does not establish Windows/macOS correctness.
+`app` · `crypto` · `data` · `flow` · `fs` · `http` · `math` · `random` · `repl` · `repl_cli` · `result` · `runtime` · `set` · `sqlite` · `string` · `system` · `test` · `text` · `time`.
 
-| [2.0.3 Verification Record](VERIFICATION_2_0_3.md) | Scope and validation status of the Ruby-inspired core filesystem facades. |
+The per-module pages are maintained references, not generated output. When a shipped API changes, update the relevant module page and the consolidated API reference in the same change.
 
-- [Object model and diagnostics](OBJECT_MODEL_AND_DIAGNOSTICS.md)
+## Documentation conventions
 
-
-## Command execution
-
-- [Command Metadata and Binstubs](COMMAND_METADATA_AND_BINSTUBS.md) — declarative project commands, CLI dispatch, generated launchers, and PATH setup.
-
-
-## Official toolchain
-
+- Commands and paths are shown in fenced code blocks and are platform-qualified where necessary.
+- Examples are intended to be runnable unless explicitly marked as fragments or environment-dependent.
+- Runtime type annotations are described as runtime contracts, not static type checking.
+- Optional features, such as SQLite build support, are labelled as optional.
+- Unsupported proposals and superseded implementation reports are not listed as current user documentation.

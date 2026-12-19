@@ -4,65 +4,19 @@
 
 - Fixed bare string interpolation so trailing punctuation is not consumed as part of a variable name (for example, `"$index."` now produces `"7."`); dotted member interpolation such as `"$profile.name"` remains supported. Added regression coverage for GitHub issue #3, including the reported `formatReportLine` pattern.
 
-- Separated Paw from Lucy Core: the top-level CMake build no longer creates, installs, or tests `paw.exe`; Paw has its own build entry under `external/paw/`.
-- Removed all Paw-specific CTest registrations and removed the Paw-specific CMake test scripts from the Lucy Core test suite.
-- Moved Lucy configuration to one home-directory file (`~/.lucyrc` or `%USERPROFILE%\.lucyrc`); project and installation `.lucyrc` files are no longer searched or generated.
-- Unified package storage under project-local `.lucy/packages/` and user-global `~/.lucy/packages/`, with project-local packages taking precedence.
-- Added manual project-local and user-global Lucy tool discovery under `.lucy/tools/`, with project tools taking precedence.
-- Changed Paw's native launcher to dispatch directly to command modules, avoiding an extra Lucy process startup for ordinary commands.
-- Made `paw test` delegate to parallel CTest in a configured Lucy checkout, retaining the per-script runner for other projects.
-- Restricted Windows `Process.exec` child-handle inheritance to the required standard handles to prevent inherited pipe ends from keeping readers alive.
-- Added Windows regression checkpoints around stdin piping, inherited terminal execution, recursive globbing, and regex safety.
-- Added call-site locations to runtime diagnostics and regression coverage for definition/call-site reporting.
-
-- Raised the default call depth from 16 to 1000; the CLI runs the interpreter on a 256 MB stack and deep nesting now raises `RecursionError` instead of crashing.
-- Fixed a crash on `INT64_MIN % -1`.
-- Fixed every `math.*` function recursing forever after `import math`.
-- Released scopes kept alive only by their own local functions. Closures that escape and are later dropped can still leak.
-- Fixed `paw` failing when started through `PATH`.
-- `SSLSocket`, `SSLContext`, `Certificate`, `RSA` and `Cipher` now raise `NotSupportedError` instead of pretending to work.
-- SQLite is enabled by default (system package, or the amalgamation in `third_party/sqlite`).
-- Maps keep insertion order (also instance fields, JSON, YAML and SQLite rows).
-- `Array.sort(compare)` now uses the comparison function; `first(n)`, `last(n)`, `count()` and `count(predicate)` added; `round(digits)` works.
-- Built-in String, Array, Map and Number methods reject wrong argument counts instead of ignoring them.
-- `random.float()` was missing its native function; `random.sample` returned too many items. The standard library no longer overwrites the `result` module (and similar) by assigning to it without `var`.
-- `http` only accepts `http://` and `https://` URLs (no `file://`, `ftp://`, ...) and reports curl failures as `HTTPError`.
-- `break`, `continue` and `return` outside their statements give a `SyntaxError` instead of `std::exception`.
-- Errors raised inside a module show the module's own source line.
-- `println -5` and `println [1, 2]` parse as calls (also `print` and `eprint`).
-- Regular expressions work on characters (UTF-8, e.g. Persian) instead of bytes; `replace_regex` accepts `\1`..`\9` for capture groups.
-- Exceptions: `throw` accepts class instances (`class MyError < Exception {}`), `catch MyError as e` matches by class including subclasses and gives the instance; `catch` for text errors now matches the start of the message, and the caught text no longer carries the location/traceback. `finally` now also runs when the `catch` block throws or returns.
-- Arithmetic: `%` takes the sign of the divisor (like Python/Ruby/Lua/Perl); `**` on integers is exact and raises `OverflowError` instead of becoming a float.
-- Syntax: trailing commas in array, map and call lists; a line starting with `.method()` continues the expression above it.
-- Loops and ranges: `for i in a..b` no longer builds an array; `range()` and `a..b` are limited to 20,000,000 items (`RangeError`); `for key, value in map` iterates maps.
-- New methods. Array: `unique`, `flatten`, `chunk`, `group_by`, `find_index`, `sort_by`, `zip`, `shuffle`, `sample`, `partition`, `tally`, `flat_map`. Map: `pick`, `omit`, `invert`, `transform_values`, `select`/`filter`, `reject`. String: `partition`, `center`, `is_digit?`, `is_alpha?`, `split()` on whitespace, `"ab" * 3`. Number: `gcd`, `lcm`, `sign`, `digits`, `divmod`, `times`. `upper`/`lower` handle non-ASCII letters. Method lists (REPL help, completion, `respond_to?`) now come from one table.
-- `to_s()` is used when an instance is printed, converted with `str()`, interpolated or shown in a list; `<`, `<=`, `>`, `>=` use an instance's `compare(other)`. `Time`, `Date`, `DateTime` and `Set` use both.
-- `system.exec` takes a `stdin` option on POSIX and Windows.
-- `fs.glob` supports `[abc]`, `[a-z]`, `[!x]` and `**`; new `fs.stat`, `fs.mtime`, `fs.is_symlink`.
-- JSON integers beyond 64 bits parse as doubles instead of failing.
-- Crypto: `hexdigest`/`digest`/`base64digest`/`hmac` take an algorithm (`sha256`, `sha512`, `sha1`, `md5`); new `crypto.random_bytes`, `random_hex`, `token`, `uuid`, `secure_compare`, `pbkdf2`. The `random` module is not for secrets; use `crypto`.
-- Security: HTTP scratch files live in a private directory with an unguessable name; extension module names are limited to letters, digits and `_`; regex patterns that repeat a repeating group (like `(a+)+`) are rejected instead of hanging; base64 no longer relies on signed overflow.
-- Tools: `import test` (`test.run`, `test.equal`, `test.raises`, ...); `lucy -e "code"`; `lucy --check file.lucy`.
-- `paw` runs its subcommands attached to the terminal (new `inherit` option of `system.exec`), so `paw new` shows its question and `paw build`/`paw run` show output as it happens; before, the output only appeared after the command ended and `paw new` looked frozen. `paw new` without a name prints the usage, and `paw list` explains when there are no packages.
-
 ## 2.1.0
 
-- Added `.lucyrc` configuration with project, user, and installation precedence for standard-library, package, extension, cache, Paw, and REPL defaults.
-- Removed the Lucy/Paw private environment-variable bootstrap; Paw receives runtime and tool paths from its native launcher, while executable discovery uses the platform `PATH`.
+- Added user-level `.lucyrc` configuration for resource paths and REPL defaults.
+- Standardized project-local and user-global package locations under `.lucy/packages`.
 - Added String APIs for character arrays, byte access, line/word splitting, substring counting, prefix/suffix operations, padding, blank/ASCII checks, and last-index lookup.
-- Synchronized Lucy 2.1.0 and Paw 0.3.0 metadata and added platform-specific installed `.lucyrc` layouts.
-- Added regression coverage for Unicode string operations and configuration-based module lookup.
+- Added independently executable Lucy tool packages with `lucy.package` manifests, direct command dispatch, installation, removal, and platform shims.
+- Added regression coverage for Unicode string operations, configuration-based module lookup, and independent tool execution.
 
-## 2.0.7 — Windows and Paw ecosystem maintenance
 
 - Hardened Windows filesystem path identity comparisons for case-insensitive paths.
 - Corrected the Windows CLI binstub regression test to preserve quoted paths and spaced arguments.
 - Added a Windows Inno Setup installer with all-users and current-user installation modes.
-- Kept the Windows runtime, Lucy standard library, and Paw command modules together in one relocatable install tree.
 - Moved the unprivileged Linux installer fallback to `~/Applications/Lucy` instead of scattering application files under `~/.local`.
-- Added Paw project-type selection for Lucy projects and native C++ extensions, plus non-interactive `--template` support.
-- Added `paw pack` to produce portable `.tar.gz` library packages.
-- Synchronized the Paw version string with the Lucy runtime version at bootstrap.
 
 
 ## 2.0.7 — Ecosystem architecture, diagnostics, and stability
@@ -90,7 +44,6 @@
 - Synchronized current release metadata to 2.0.7 across the version file, CMake project, CLI/runtime version output, standard-library manifest, and core API contract.
 - No intentional language syntax, grammar, or runtime semantic expansion is part of this release.
 - Important: remote registry service/client, transitive dependency solver, and production LSP server are specified but not implemented in this source archive. Existing local-source package management remains the supported workflow.
-- Release verification is pending until the checklist in `docs/VERIFICATION_2_0_7.md` has been executed on clean supported platforms.
 
 ## Unreleased — Lucy ecosystem expansion
 
@@ -132,7 +85,6 @@
 - Added bounded recursive rendering/equality and checked numeric behavior for `int(double)`, integer `sum`, `abs`, and exponentiation.
 - Clamped date month shifts to the last valid day of the target month.
 - Added validation for `Math.clamp`, `Math.average`, and `random.sample`.
-- See `docs/AUDIT_FOLLOWUP_2_0_4.md` for scope and unresolved audit items.
 
 ## 2.0.3 — Core object-oriented APIs and diagnostics
 
@@ -248,7 +200,6 @@ Historical details and migration guidance are in `HISTORY_AND_MIGRATION.md`.
 - Added an object-model regression suite and a diagnostic regression that checks runtime line/column output.
 - Added atomic `stdlib_manager.py install-source` updates with SemVer validation, downgrade protection, rollback on manifest verification failure, and dependency constraint checks.
 - Added a GitHub Actions matrix for Debug/Release builds and tests on Linux, Windows, and macOS. The matrix is CI configuration; native platform results are only confirmed after those jobs actually run.
-- Added `docs/OBJECT_MODEL_AND_DIAGNOSTICS.md` and a machine-readable core API contract at `docs/contracts/core_api.json`.
 
 
 ## 2.0.3 — audit-driven runtime hardening
@@ -265,19 +216,15 @@ Historical details and migration guidance are in `HISTORY_AND_MIGRATION.md`.
 
 ### Audit items still open
 
-This is a targeted hardening pass, not closure of the entire attached audit. Remaining high-priority work includes complete removal of all unchecked variant access (especially non-string map-key and non-callable initialization paths), closure-cycle ownership without shutdown-time cleanup, full checked numeric semantics including all casts and unary/power edge cases, iterator/range safety, `finally` correctness, typed exception objects and catch semantics, complete token spans, binary-safe file APIs, HTTP hardening/native TLS, module caching, and Windows/macOS execution evidence. See `docs/AUDIT_FOLLOWUP_2_0_3.md` for status.
+This is a targeted hardening pass, not closure of the entire attached audit. Remaining high-priority work includes complete removal of all unchecked variant access (especially non-string map-key and non-callable initialization paths), closure-cycle ownership without shutdown-time cleanup, full checked numeric semantics including all casts and unary/power edge cases, iterator/range safety, `finally` correctness, typed exception objects and catch semantics, complete token spans, binary-safe file APIs, HTTP hardening/native TLS, module caching, and Windows/macOS execution evidence.
 
 
 
 
-## Lucy 2.0.7 — Paw toolchain consolidation
 
-- Added Paw 0.1.0 as a separately built and installed executable.
-- Moved first-party project, build, test, local package, extension, stdlib, and docs commands under `tools/paw/`.
 - Removed repository-level per-tool Binstub command registrations; retained low-level project `[commands]` compatibility in Lucy.
 - Added 22 Lucy-level helpers each to `fs`, `system`, `data`, and `text`; bumped those module versions to 1.1.0.
 - Added dedicated tests and API documentation for all four modules.
-- Added Paw CLI, project scaffold, local package workflow, and installed-prefix integration checks.
 - Linux verification: 64/64 CTest tests passed; documentation examples 15 passed, 2 environment-dependent skips.
 - Windows/macOS and SQLite-enabled verification remain pending.
 
@@ -285,7 +232,6 @@ This is a targeted hardening pass, not closure of the entire attached audit. Rem
 
 ### Added
 - Core discovery and local installation/removal of tool packages described by `lucy.package` manifests (`lucy install-tool`, `lucy uninstall-tool`).
-- Direct command dispatch for package tools without requiring `lucy.toml` or Paw.
 - Package-relative entry validation, including rejection of absolute paths and paths that escape the package root.
 - User/project/installation package search with deterministic precedence and compatibility for legacy `tools/<name>/main.lucy` directories.
 - Cross-platform command shim generation through `lucy install-tool-shims`; Windows emits `.cmd` shims and Unix-like systems emit executable shell shims.

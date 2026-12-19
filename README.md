@@ -1,94 +1,118 @@
-# Lucy
+<div align="center">
+  <img src="assets/lucy-logo.png" alt="Lucy language logo" width="180" />
 
-**Version 2.1.0**
+  # Lucy
 
-Lucy is a general-purpose programming language implemented in C++17 with runtime type contracts for annotated values and functions. It focuses on readable brace-delimited source, a compact expression system, a practical standard library, and an interactive REPL.
+  **A practical, general-purpose programming language.**
 
-## Example
+  ![Version](https://img.shields.io/badge/version-2.1.0-8A63D2?style=flat-square)
+  [![Language](https://img.shields.io/badge/language-C%2B%2B17-00599C?style=flat-square)](https://isocpp.org/)
+  [![License](https://img.shields.io/badge/license-MIT-2EA44F?style=flat-square)](https://github.com/lucy-langu/lucy/blob/main/LICENSE)
 
-```lucy
-let name = "Lucy"
-var count = 0
+  Readable syntax · Runtime type contracts · Batteries-included standard library · Interactive REPL
+</div>
 
-func greet(value: String) -> String {
-    return "Hello $value"
-}
+---
 
-for i in [1, 2, 3] {
-    count += i
-}
+Lucy is a general-purpose language designed for expressive programs, automation, command-line tools, and systems-oriented workflows. It combines a compact, readable syntax with a native runtime, a practical standard library, and first-class support for independently executable Lucy tools.
 
-unless name == "" {
-    print(greet(name))
-}
-
-print(count ?? 0)
-```
-
-## Highlights
-
-- brace-delimited blocks
-- `let` and `var` bindings
-- case-sensitive identifiers
-- functions with defaults, variadics, named arguments, and type annotations
-- arrays and maps with multiline literals
-- multiline function calls
-- lambdas and closures
-- `switch` and `repeat ... while`
-- `unless` negative conditionals
-- `??` nil coalescing
-- classes and structs
-- exceptions with `try/catch/finally`
-- modules and selective imports
-- HTTP, TCP, DNS, filesystem, persistent SQLite connections and prepared statements, crypto, time, text, data, and process APIs
-- plain-text interactive REPL with live Tab completion, history, and runtime inspection commands
-- built-in type extensions such as `class String { ... }` without imports
-- module-path introspection through `:modules`, `:where`, and `modules_info()`
-- shared `lucy_runtime` for third-party C++ extensions
-- dynamic native module loading
-- project-local Pure-Lucy packages under `.lucy/packages/`
-
-## Standard library
-
-Lucy 2.1.0 loads its standard modules automatically. The main modules (`app`, `crypto`, `data`, `flow`, `fs`, `http`, `math`, `random`, `repl`, `result`, `runtime`, `set`, `sqlite`, `system`, `text`, and `time`) are available without a user-written `import`. Explicit `import` remains supported for compatibility and for user modules/packages.
-
-## Extending built-in types
-
-Built-in values can be extended with normal class syntax:
+## At a glance
 
 ```lucy
-class String {
-    func shout() -> String {
-        return self.upper() + "!"
+class Task {
+    var title: String
+    var done: Bool = false
+
+    func initialize(title: String) {
+        self.title = title
+    }
+
+    func complete() {
+        self.done = true
     }
 }
 
-println "hello".shout()
+func summarize(tasks: Array) -> String {
+    let completed = tasks.filter(lambda task => task.done)
+    return "Completed ${completed.length()} of ${tasks.length()} tasks"
+}
+
+let tasks = [Task.new("Read"), Task.new("Build"), Task.new("Ship")]
+tasks[0].complete()
+println summarize(tasks)
 ```
 
-The same mechanism applies to `Int`, `Double`, `Bool`, `Array`, `Map`, and the other built-in types.
+## Why Lucy?
 
-## Documentation
+- **Readable language design** — brace-delimited blocks, concise expressions, interpolation, and familiar control flow.
+- **Runtime type contracts** — annotations on variables, parameters, return values, and struct fields are checked at runtime.
+- **Object-oriented programming** — classes, structs, inheritance, static methods, visibility, and built-in type extensions.
+- **Practical standard library** — filesystem, processes, text, data, HTTP, time, cryptography, collections, and optional SQLite support.
+- **Interactive development** — a plain-text REPL with history, multiline input, runtime-aware completion, and inspection commands.
+- **Automation and tooling** — run scripts and install standalone Lucy command-line tools without requiring a project manifest.
+- **Native integration** — a C++ runtime library and native extension interface.
 
-The documentation is organized into focused references:
+## Quick start
 
-- [Documentation map](docs/README.md) — navigation and source-of-truth policy.
-- [Getting Started](docs/GETTING_STARTED.md) — installation and first programs.
-- [Language Reference](docs/LANGUAGE_REFERENCE.md) and [Language Specification](docs/LANGUAGE_SPECIFICATION.md) — syntax and semantics.
-- [Programming Guide](docs/PROGRAMMING_GUIDE.md) — progressive language and application workflows.
-- [Standard Library](docs/STANDARD_LIBRARY.md), [Built-in Reference](docs/BUILTIN_REFERENCE.md), and [API Inventory](docs/STANDARD_LIBRARY_API_INVENTORY.md) — shipped APIs.
-- [Per-module references](docs/stdlib/) — API pages for the shipped standard-library modules.
-- [REPL and Tooling](docs/REPL_AND_TOOLING.md) — CLI, REPL, completion, and editor workflow.
-- [Writing and Installing Lucy Tools](docs/WRITING_LUCY_TOOLS.md) — package manifests, local installation, command shims, and troubleshooting.
-- [Tool Execution Architecture](docs/TOOL_EXECUTION_ARCHITECTURE.md) — discovery, precedence, dispatcher ABI, and platform shims.
-- [Developer Guide](docs/DEVELOPING_LUCY.md) and [Implementation Architecture](docs/IMPLEMENTATION_ARCHITECTURE.md) — source layout, build, runtime, tests, and contributions.
-- [Changelog](CHANGELOG.md) and [2.1.0 Verification](docs/VERIFICATION_2_1_0.md) — release changes and verified platform scope.
-- [Runnable examples](examples/) and [integration projects](projects/) — executable samples.
-- `scripts/verify_release.sh` — clean CMake build, CTest, and eligible examples (network examples are skipped; SQLite examples depend on the build option).
+### Build from source
 
-## Core filesystem objects
+Requirements: a C++17 compiler and CMake.
 
-The filesystem APIs are available through import-free, Ruby-inspired core facades as well as the lowercase compatibility modules:
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+```
+
+Run a script or start the REPL:
+
+```sh
+./build/lucy hello.lucy
+./build/lucy
+```
+
+On Windows, run the generated `lucy.exe` from the build directory. Installation instructions and platform-specific paths are in the [Environment and Installation guide](docs/ENVIRONMENT_AND_INSTALLATION.md).
+
+### Your first program
+
+```lucy
+func greet(name: String) -> String {
+    return "Hello, $name!"
+}
+
+println greet("world")
+```
+
+Save it as `hello.lucy`, then run `lucy hello.lucy`.
+
+## Language snapshot
+
+```lucy
+let name = "Lucy"             # immutable binding
+var total = 0                  # mutable binding
+
+for value in [1, 2, 3, 4] {
+    total += value
+}
+
+func describe(value: Number) -> String {
+    return "value=${value}, type=${class_name(value)}"
+}
+
+class Counter {
+    var value: Int = 0
+    func increment() { self.value += 1 }
+}
+
+println describe(total)
+```
+
+The language includes functions and closures, arrays and maps, ranges, `switch`, `unless`, `repeat ... while`, exceptions, modules, classes, structs, and runtime reflection. Type annotations are runtime contracts, not static compile-time type checking.
+
+## Standard library
+
+Lucy ships standard modules for application helpers, cryptography, data formats, flow/result handling, filesystem operations, HTTP, mathematics, randomness, REPL support, sets, SQLite, system/process operations, text, and time. The exact shipped API is documented in the [Standard Library Reference](docs/STANDARD_LIBRARY.md) and its [module-by-module references](docs/stdlib/).
+
+Core filesystem objects are available directly:
 
 ```lucy
 println Dir.cwd()
@@ -97,30 +121,48 @@ println File.read("README.md")
 println Path.basename("src/runtime.cpp")
 ```
 
-`Dir`, `File`, and `Path` are core runtime objects. They delegate to the same filesystem implementation as `fs`, so there is no second implementation or behavior drift. Explicit imports remain supported for compatibility and user-defined modules, but are not required for these core objects.
+SQLite support is optional at build time. Other platform- or environment-dependent APIs are documented with their constraints.
 
+## Standalone tools
 
-## Project commands and binstubs
-
-Declare project commands in `lucy.toml` under `[commands]`, then use `lucy commands` or `lucy run <name>`. To create terminal launchers for all declared commands, run `lucy install-binstubs`. See [Command Metadata and Binstubs](docs/COMMAND_METADATA_AND_BINSTUBS.md).
-
-
-## Official toolchain
-
-
-
-## External package manager: Paw
-
-Paw is a separate tool, not part of Lucy Core. The normal Lucy build never
-creates or installs `paw.exe`. Build Lucy Core with:
+Lucy can run and install command-line tools packaged with a `lucy.package` manifest. A tool can be discovered and executed without `lucy.toml` and without a separate package manager:
 
 ```sh
-cmake -S . -B build -DLUCY_ENABLE_SQLITE=ON
-cmake --build build --parallel
-cmake --install build --prefix "$HOME/.local"
+lucy install-tool ./hello
+hello
+lucy uninstall-tool hello
 ```
 
-Paw has its own build entry and lifecycle: see [`external/paw/README.md`](external/paw/README.md).
+See [Writing and Installing Lucy Tools](docs/WRITING_LUCY_TOOLS.md) for the package layout, argument contract, discovery rules, and platform shims.
 
-To install an independently executable tool without Paw, run `lucy install-tool <package-directory>`. Lucy validates and copies the package, generates a command shim, and on Windows registers the default shim directory in the current-user PATH. On Linux/macOS, add `~/.local/bin` to your shell PATH. Run the tool directly by its declared name (for example, `hello`) and remove it with `lucy uninstall-tool hello`. See [Writing and Installing Lucy Tools](docs/WRITING_LUCY_TOOLS.md) and the [Tool Execution Architecture](docs/TOOL_EXECUTION_ARCHITECTURE.md). Legacy `~/.lucy/tools/<name>/main.lucy` tools remain supported.
+## Documentation
 
+| Start here | What it covers |
+|---|---|
+| [Getting Started](docs/GETTING_STARTED.md) | Build, first program, core syntax, and initial exercises |
+| [Language Reference](docs/LANGUAGE_REFERENCE.md) | Complete syntax and language behavior |
+| [Language Specification](docs/LANGUAGE_SPECIFICATION.md) | Concise normative language contract |
+| [Programming Guide](docs/PROGRAMMING_GUIDE.md) | Idioms and common programming tasks |
+| [Standard Library](docs/STANDARD_LIBRARY.md) | Shipped modules and practical examples |
+| [Built-in Reference](docs/BUILTIN_REFERENCE.md) | Global functions and native value methods |
+| [REPL and Tooling](docs/REPL_AND_TOOLING.md) | CLI, REPL, completion, history, and workflow |
+| [Debugging and Diagnostics](docs/DEBUGGING_AND_DIAGNOSTICS.md) | Runtime errors, source locations, exceptions, and bug investigation |
+| [Writing Lucy Tools](docs/WRITING_LUCY_TOOLS.md) | Standalone command-line tool packages |
+| [Environment and Installation](docs/ENVIRONMENT_AND_INSTALLATION.md) | Build and installation layouts, configuration, and paths |
+| [Developing Lucy](docs/DEVELOPING_LUCY.md) | Source tree, build, tests, and contribution workflow |
+| [Real-world Workflows](docs/REAL_WORLD_WORKFLOWS.md) | End-to-end application patterns |
+| [Changelog](CHANGELOG.md) | Release history |
+
+For the complete documentation map, see **[docs/README.md](docs/README.md)**. Runnable examples are in [`examples/`](examples/) and integration projects in [`projects/`](projects/).
+
+## Project status and compatibility
+
+Lucy is actively developed. The implementation and regression tests in the matching source revision define actual behavior; documentation does not imply support for features that are only proposals. Platform-specific behavior should be validated on that platform. See the [2.1.0 verification record](docs/VERIFICATION_2_1_0.md) for the scope and limits of the recorded checks.
+
+## Contributing
+
+Bug reports should include the Lucy version, operating system, exact command, a minimal `.lucy` reproduction, expected and actual output, and relevant stderr. For code changes, add or update a regression test and follow the [developer guide](docs/DEVELOPING_LUCY.md) and [regression process](docs/REGRESSION_AND_RELEASE_PROCESS.md).
+
+## License
+
+Lucy is distributed under the [MIT License](LICENSE).

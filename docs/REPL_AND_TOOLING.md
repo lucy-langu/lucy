@@ -29,7 +29,7 @@ With no program argument, Lucy starts the REPL.
 
 Command-line arguments are available as both `ARGV` and `argv` in Lucy code.
 
-`-e` executes inline source and `--check` validates source without running it. Project commands are declared under `[commands]` in `lucy.toml`; see [Command Metadata and Binstubs](COMMAND_METADATA_AND_BINSTUBS.md). Independent package tools use `lucy.package` and do not require a project manifest or Paw; see [Writing and Installing Lucy Tools](WRITING_LUCY_TOOLS.md).
+`-e` executes inline source and `--check` validates source without running it. Project commands are declared under `[commands]` in `lucy.toml`; see [Command Metadata and Binstubs](COMMAND_METADATA_AND_BINSTUBS.md). Independent package tools use `lucy.package` and do not require a project manifest; see [Writing and Installing Lucy Tools](WRITING_LUCY_TOOLS.md).
 
 An uncaught script error is reported by the CLI and results in a non-zero process status. In the REPL, errors are printed and the interactive session continues when possible.
 
@@ -188,7 +188,7 @@ Lucy supports two distinct command systems:
   through `lucy run <name>` or generated project binstubs.
 - **Independent package tools** use a `lucy.package` manifest and run directly
   by command name after installation and shim registration. They do not require
-  `lucy.toml` or Paw.
+  `lucy.toml`.
 
 Install a local tool package with `lucy install-tool <package-directory>`.
 This validates the manifest and entry file, copies it to the user package root,
@@ -200,11 +200,17 @@ Tools](WRITING_LUCY_TOOLS.md) and [Tool Execution Architecture](TOOL_EXECUTION_A
 Legacy `tools/<name>/main.lucy` directories remain supported for compatibility.
 
 
-## 8. Packages
+## 8. Pure-Lucy packages
 
-The runtime recognizes project-local packages at `.lucy/packages/<name>/src/init.lucy` and user-global packages at `~/.lucy/packages/<name>/src/init.lucy`. Paw is an external CLI under `external/paw/`; it supports local-source package installation, update, listing, verification, and removal. The current workflow does not implement a remote registry or enforce a complete `lucy.toml` package manifest schema.
+The runtime supports project-local packages under `.lucy/packages/<name>/src/init.lucy` and user-global packages under `~/.lucy/packages/<name>/src/init.lucy` (or the equivalent Windows home directory). Import a package by its module name:
 
-A practical source package can look like:
+```lucy
+import mypackage
+```
+
+Project-local packages take precedence over user-global packages. The older project `packages/` directory remains a compatibility lookup. Lucy Core does not provide a remote package registry or transitive dependency solver.
+
+A typical source package can use this layout:
 
 ```text
 my_project/
@@ -215,8 +221,6 @@ my_project/
 ├── examples/
 └── tests/
 ```
-
-Use normal Lucy imports from the project environment. Local package commands are available, but registry downloads, transitive dependency resolution, and package publishing are not shipped.
 
 ## 9. Native extensions
 
@@ -258,7 +262,7 @@ When adding a language feature, add a focused regression test and run the comple
 
 ## 10. Editor integration
 
-The repository contains editor-related files, but Lucy 2.1.0 still does not ship a production language server (LSP), formatter, or debugger protocol. The LSP architecture is specified in [LSP Specification](LSP_SPEC.md); editor syntax assets remain editor configuration, not an LSP implementation.
+The repository includes editor support files. These provide editor configuration and syntax support; they should not be confused with a production Language Server Protocol implementation.
 
 ## 11. Troubleshooting by symptom
 

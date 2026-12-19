@@ -5,7 +5,7 @@
 The command-line host (`src/main.cpp`) owns command discovery and process-level
 dispatch. The language runtime (`lucy_runtime`) remains responsible for parsing
 and executing the selected Lucy source file. Tool metadata is deliberately not
-part of project configuration and does not require Paw.
+part of project configuration.
 
 | Component | Responsibility |
 |---|---|
@@ -71,12 +71,11 @@ Linux and macOS use an executable POSIX shell script. It single-quotes the
 runtime and command paths and forwards arguments using `"$@"`. The default
 shim root is `$HOME/.local/bin`; users must ensure it is on their shell PATH.
 
-## Separation from project commands and Paw
+## Separation from project commands
 
 Project commands remain declared in `lucy.toml` and dispatched by the existing
 project-command subsystem. Package tools are resolved independently and do not
-call `find_project` as a prerequisite. Paw remains an external optional package
-manager; this code path does not link to, launch, or require Paw.
+call `find_project` as a prerequisite.
 
 ## Current limitations
 

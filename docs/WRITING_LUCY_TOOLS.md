@@ -2,8 +2,7 @@
 
 Lucy 2.1.0 supports independently executable tools packaged as directories with a
 `lucy.package` manifest and a Lucy entry file. Tool discovery and execution are
-part of Lucy Core; Paw is not required by the runtime, dispatcher, or command
-shim generator.
+provided by Lucy Core.
 
 ## Package layout
 
@@ -41,7 +40,7 @@ only letters, digits, `_`, or `-`.
 
 ## Install a package
 
-Lucy Core can install a local tool package without Paw:
+Lucy Core can install a local tool package:
 
 ```sh
 lucy install-tool "/path/to/hello"
@@ -141,8 +140,7 @@ entry files are skipped with a diagnostic; they do not prevent unrelated tools
 from being discovered. A malformed package is not silently treated as valid.
 
 Tool discovery does not require `lucy.toml`; only the project-local search is
-conditional on project detection. Paw is an independent optional package
-manager and is not loaded by the tool dispatcher.
+conditional on project detection.
 
 ## Removing a tool
 
@@ -179,5 +177,4 @@ The existing `lucy.toml` `[commands]` project-command system and
 required for package tools. The built-in install workflow copies a validated local package directory into
 the user package root. Remote registries, dependency solving, and automatic
 package downloads are not provided. Windows shim installation updates the
-current-user PATH; Unix-like users configure their shell PATH. Paw may provide
-separate package-management features, but is not a runtime dependency.
+current-user PATH; Unix-like users configure their shell PATH.

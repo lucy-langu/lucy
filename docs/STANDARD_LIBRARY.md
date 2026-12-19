@@ -1082,15 +1082,7 @@ The lowercase modules remain importable. `import fs`, `import system`, `import t
 
 `stdlib/manifest.json` records a semantic version, entry file, stability label, and dependency list for every shipped Lucy source module. The language version and module versions are separate: a compatible fix to `fs` can be published as an `fs` patch without claiming that the Lucy language itself changed version. The manifest is metadata; it does not download or hot-swap code by itself. Distributing an updated module means replacing its `.lucy` file and manifest record as a single tested unit.
 
-Use the repository helper:
-
-```sh
-./build/paw stdlib list
-./build/paw stdlib verify
-./build/paw stdlib set-version fs 1.0.1
-```
-
-Before changing a module version, update its documentation, regression tests, and changelog. Do not bump a version solely to make a release appear newer. The current `sqlite` module is marked optional because native SQLite support depends on the build configuration.
+The manifest is maintained as part of the source tree. Before changing a module version, update its documentation, regression tests, and changelog. Do not bump a version solely to make a release appear newer. The `sqlite` module is marked optional because native SQLite support depends on the build configuration.
 
 
 ## Lucy 2.1.0 hardening notes

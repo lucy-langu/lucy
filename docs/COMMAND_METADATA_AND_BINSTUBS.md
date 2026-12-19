@@ -1,7 +1,26 @@
-# Legacy project command metadata
+# Project Commands and Binstubs
 
-Lucy retains `[commands]` in `lucy.toml` for backward compatibility with existing projects. First-party Lucy development workflows are now managed by Paw; the root Lucy repository no longer installs one global binstub per tool.
+Lucy retains the `[commands]` table in `lucy.toml` for project-local command definitions and compatibility with existing projects. This mechanism is separate from standalone `lucy.package` tools.
 
-See [Paw](../external/paw/README.md) for installation, commands, architecture, and current feature boundaries.
+Example:
 
-The low-level `lucy run <project-command>` interface remains supported for projects that already use `[commands]`. It is not the recommended interface for Lucy's own ecosystem tools.
+```toml
+[commands]
+check = "scripts/check.lucy"
+report = "tools/report.lucy"
+```
+
+List the commands and run one from the project root (or a directory beneath it):
+
+```sh
+lucy commands
+lucy run check
+```
+
+Generate terminal launchers for declared project commands:
+
+```sh
+lucy install-binstubs
+```
+
+Project commands are resolved through the nearest applicable `lucy.toml`. Standalone command-line tools use `lucy.package` and the independent tool resolver; see [Writing and Installing Lucy Tools](WRITING_LUCY_TOOLS.md).
