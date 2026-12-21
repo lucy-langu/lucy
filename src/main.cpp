@@ -294,6 +294,39 @@ std::string manifest_value(const std::string& line, const fs::path& manifest,
     return result;
 }
 
+// Read only the package kind before invoking tool-specific validation. Library
+// packages share the global package directory with tools, but are resolved by
+// the module loader and must not be diagnosed as malformed tools.
+std::string read_package_type(const fs::path& package_root) {
+    const fs::path manifest = package_root / "lucy.package";
+    std::ifstream input(manifest);
+    if (!input) throw std::runtime_error("cannot read package manifest: " + manifest.string());
+    std::string section, type, line;
+    std::size_t line_number = 0;
+    while (std::getline(input, line)) {
+        ++line_number;
+        bool quoted = false, escaped = false;
+        std::size_t comment = std::string::npos;
+        for (std::size_t i = 0; i < line.size(); ++i) {
+            if (escaped) { escaped = false; continue; }
+            if (quoted && line[i] == '\\') { escaped = true; continue; }
+            if (line[i] == '"') quoted = !quoted;
+            else if (line[i] == '#' && !quoted) { comment = i; break; }
+        }
+        if (comment != std::string::npos) line.erase(comment);
+        line = trim(line);
+        if (line.empty()) continue;
+        if (line.front() == '[' && line.back() == ']') {
+            section = trim(line.substr(1, line.size() - 2));
+            continue;
+        }
+        const auto equal = line.find('=');
+        if (equal == std::string::npos || section != "package" || trim(line.substr(0, equal)) != "type") continue;
+        type = manifest_value(line.substr(equal + 1), manifest, line_number);
+    }
+    return type;
+}
+
 ToolDescriptor read_tool_package(const fs::path& package_root) {
     const fs::path manifest = package_root / "lucy.package";
     std::ifstream input(manifest);
@@ -410,6 +443,10 @@ std::vector<ToolDescriptor> discover_tool_descriptors(const fs::path& executable
             ToolDescriptor descriptor;
             try {
                 if (fs::is_regular_file(package_directory / "lucy.package")) {
+                    const std::string package_type = read_package_type(package_directory);
+                    if (package_type == "library") continue;
+                    // Missing/unknown types are deliberately passed to the normal
+                    // validator so they remain visible as invalid packages.
                     descriptor = read_tool_package(package_directory);
                 } else {
                     // Backward-compatible legacy tool layout: <root>/<name>/main.lucy.
