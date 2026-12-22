@@ -145,7 +145,6 @@ if(WIN32)
   )
   install(DIRECTORY stdlib/ DESTINATION stdlib)
   install(DIRECTORY docs/ DESTINATION docs)
-  install(DIRECTORY editors/ DESTINATION editors)
   install(DIRECTORY assets/ DESTINATION assets)
 else()
   install(TARGETS lucy lucy_runtime
@@ -155,7 +154,6 @@ else()
   )
   install(DIRECTORY stdlib/ DESTINATION "${CMAKE_INSTALL_DATADIR}/lucy/stdlib")
   install(DIRECTORY docs/ DESTINATION "${CMAKE_INSTALL_DATADIR}/doc/lucy")
-  install(DIRECTORY editors/ DESTINATION "${CMAKE_INSTALL_DATADIR}/lucy/editors")
   install(DIRECTORY assets/ DESTINATION "${CMAKE_INSTALL_DATADIR}/lucy/assets")
 endif()
 
@@ -191,9 +189,9 @@ if(BUILD_TESTING)
 
       add_test(NAME "${test_name}" COMMAND $<TARGET_FILE:lucy> "${test_file}")
 
-      if(test_name MATCHES "^(04_type_errors|06_type_error_struct_field|08_invalid_hex_suffix|09_invalid_hex_separator|10_invalid_hex_trailing_separator|11_invalid_binary_digit|12_invalid_binary_separator|13_invalid_binary_trailing_separator|14_invalid_decimal_separator|23_invalid_csv_quotes|24_invalid_json_surrogate|25_invalid_csv_delimiter|39_invalid_json_escape|50_invalid_array_sort|51_invalid_map_fetch|52_invalid_number_even|53_invalid_array_reduce_arity)$")
-        set_tests_properties("${test_name}" PROPERTIES WILL_FAIL TRUE)
-      endif()
+      if(test_name MATCHES "^(04_type_errors|06_type_error_struct_field|08_invalid_hex_suffix|09_invalid_hex_separator|10_invalid_hex_trailing_separator|11_invalid_binary_digit|12_invalid_binary_separator|13_invalid_binary_trailing_separator|14_invalid_decimal_separator|23_invalid_csv_quotes|24_invalid_json_surrogate|25_invalid_csv_delimiter|31_private_access_rejected|39_invalid_json_escape|50_invalid_array_sort|51_invalid_map_fetch|52_invalid_number_even|53_invalid_array_reduce_arity)$")
+		set_tests_properties("${test_name}" PROPERTIES WILL_FAIL TRUE)
+	endif()
     endforeach()
   endif()
 

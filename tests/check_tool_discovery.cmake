@@ -52,13 +52,14 @@ file(REMOVE_RECURSE "${WORK_DIR}")
 
 # Manifest-based global packages: libraries are import-only, tools are executable.
 file(MAKE_DIRECTORY
+  "${WORK_DIR}/project"
   "${WORK_DIR}/home/.lucy/packages/colorkit/src"
   "${WORK_DIR}/home/.lucy/packages/hello_tool"
   "${WORK_DIR}/home/.lucy/packages/broken_tool")
 file(WRITE "${WORK_DIR}/home/.lucy/packages/colorkit/lucy.package"
   "[package]\nname = \"colorkit\"\nversion = \"1.0.0\"\ntype = \"library\"\n")
 file(WRITE "${WORK_DIR}/home/.lucy/packages/colorkit/src/init.lucy"
-  "fun answer() { return 42 }\n")
+  "func answer() { return 42 }\n")
 file(WRITE "${WORK_DIR}/home/.lucy/packages/hello_tool/lucy.package"
   "[package]\nname = \"hello_tool\"\nversion = \"1.0.0\"\ntype = \"tool\"\n[tool]\nentry = \"tool.lucy\"\ncommand = \"hello-tool\"\n")
 file(WRITE "${WORK_DIR}/home/.lucy/packages/hello_tool/tool.lucy"
